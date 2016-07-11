@@ -31,16 +31,21 @@ class Task extends mongoose.Schema {
 export default Task;
 ```
 
-### Using @method and @virtual
+### Using @plugin, @method, @virtual, and @statics,
 ```es6
-@model( 'User' )
+import mongoose-deep-populate from 'mongoose-deep-populate';
+let deep = mongoose-deep-populate( mongoose );
+
+@model( 'user' )
+@plugin( deep )
 class User extends mongoose.Schema {
     @schema
     schema() {
         return {
             firstName: String,
             lastName: String,
-            geocode: mongoose.Schema.Types.Mixed
+            geocode: mongoose.Schema.Types.Mixed,
+            friends: { type: mongoose.Schema.Types.Oid, ref: 'user' }
         }
     }
 
@@ -55,10 +60,22 @@ class User extends mongoose.Schema {
         }).limit( 10 ).exec();
     }
 
+    @method
+    friendsOfFriends() {
+        return this.deepPopulate( 'friends friends.friends' ).exec();
+    }
+
     @virtual( '$position' )
     geoPosition() {
         var {latitude,longitude} = this.get( 'geocode.location' );
         return [longitude,latitude];
     }
+
+    @statics
+    static Genders() {
+        return ['Male', 'Female', 'Fluid', 'Flavor of the week'];
+    }
 }
 ```
+
+### @Statics and P
