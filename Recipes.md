@@ -77,5 +77,3 @@ class User extends mongoose.Schema {
     }
 }
 ```
-
-### @Statics and P
